@@ -85,14 +85,14 @@
   const coverHead=document.createElement('div');
   coverHead.className='studio-cover-heading';
   const coverTitle=document.createElement('strong');
-  coverTitle.textContent='文章 / 章节封面';
+  coverTitle.textContent=window.TRNAdminSite?.lang==='en'?'Article / chapter cover':'文章 / 章节封面';
   const coverSubtitle=document.createElement('span');
-  coverSubtitle.textContent='从电脑上传图片，或粘贴已有封面网址';
+  coverSubtitle.textContent=window.TRNAdminSite?.lang==='en'?'Upload an image or paste an existing cover URL':'从电脑上传图片，或粘贴已有封面网址';
   coverHead.append(coverTitle,coverSubtitle);
   coverPanel.append(coverHead,field('cover_url').closest('label'));
   const coverHelp=document.createElement('p');
   coverHelp.className='studio-cover-help';
-  coverHelp.textContent='图片上传后可直接预览；保存或发布文章时会一同应用封面。';
+  coverHelp.textContent=window.TRNAdminSite?.lang==='en'?'Preview your uploaded cover here. Save or publish the article to apply it.':'图片上传后可直接预览；保存或发布文章时会一同应用封面。';
   coverPanel.append(coverHelp);
   const help = form.querySelector('.pair-help');
   if (help) settings.append(help);
