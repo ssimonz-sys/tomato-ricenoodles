@@ -77,7 +77,23 @@
   publicationBar.append(slugLabel);
   // The structured placement selector replaces manual comma-separated slugs.
   field('collection_slugs').closest('label').hidden=true;
-  addSettingsGroup('封面图片', [field('cover_url').closest('label')]);
+  // Make the existing D1 cover uploader directly accessible while writing.
+  // The input remains inside #editor, so autosave and manual Publish keep the cover.
+  const coverPanel=document.createElement('section');
+  coverPanel.id='studio-cover-panel';
+  coverPanel.className='studio-cover-panel';
+  const coverHead=document.createElement('div');
+  coverHead.className='studio-cover-heading';
+  const coverTitle=document.createElement('strong');
+  coverTitle.textContent='文章 / 章节封面';
+  const coverSubtitle=document.createElement('span');
+  coverSubtitle.textContent='从电脑上传图片，或粘贴已有封面网址';
+  coverHead.append(coverTitle,coverSubtitle);
+  coverPanel.append(coverHead,field('cover_url').closest('label'));
+  const coverHelp=document.createElement('p');
+  coverHelp.className='studio-cover-help';
+  coverHelp.textContent='图片上传后可直接预览；保存或发布文章时会一同应用封面。';
+  coverPanel.append(coverHelp);
   const help = form.querySelector('.pair-help');
   if (help) settings.append(help);
 
@@ -88,7 +104,7 @@
   const info = document.createElement('div');
   info.className = 'studio-paper-info';
   info.innerHTML = '<span id="studio-word-count">0 字</span><span id="studio-live-headings">0 个标题</span><span>支持长篇与附录分节</span>';
-  paper.append(title, excerpt, publicationBar, bodyTop, richMount, textarea, previewNode, info);
+  paper.append(title, excerpt, publicationBar, coverPanel, bodyTop, richMount, textarea, previewNode, info);
   const publishFeedback=form.querySelector('.publish-feedback');
   if(publishFeedback)publicationBar.append(publishFeedback);
   const editorMessage=form.querySelector('#editor-message');
