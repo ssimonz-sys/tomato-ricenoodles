@@ -82,6 +82,8 @@
   const coverPanel=document.createElement('section');
   coverPanel.id='studio-cover-panel';
   coverPanel.className='studio-cover-panel';
+  // Keep the cover input connected to its form while moving it between panels.
+  paper.append(coverPanel);
   const coverHead=document.createElement('div');
   coverHead.className='studio-cover-heading';
   const coverTitle=document.createElement('strong');
