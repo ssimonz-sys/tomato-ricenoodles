@@ -15,6 +15,10 @@
   }
   const field = name => originalFields[name] || form.elements.namedItem(name);
   const textarea = $('#content-body');
+  const english = window.TRNAdminSite?.lang === 'en';
+  const mediaText = (zh,en) => english ? en : zh;
+  let documentVersion = 0;
+  let uploadInProgress = false;
   let rich = null;
   let loading = false;
   let readingPreview = false;
@@ -136,7 +140,7 @@
   // All formatting is handled directly in the visual editor toolbar.
   const hint=document.createElement('p');
   hint.className='studio-editor-hint';
-  hint.textContent='直接编辑正文，可在工具栏设置标题、粗体、斜体和引用。';
+  hint.textContent=mediaText('在正文工具栏插入图片（上传或网址）、表格、标题及其他格式。表格可在单元格内编辑。','Use the body toolbar to insert images (upload or URL), tables, headings and formatting. Edit tables directly in their cells.');
   const layoutStatus=document.createElement('p');
   layoutStatus.id='studio-layout-status';
   layoutStatus.className='studio-layout-status';
@@ -256,6 +260,40 @@
     }
     scheduleOutline();
   }
+  // Toast UI calls this hook for local files in its image dialog and image-only
+  // clipboard events. The body stores a normal Markdown URL, never a base64 blob.
+  async function addBodyImage(blob, callback){
+    const status=$('#studio-layout-status');
+    const notice=message=>{if(status)status.textContent=message;};
+    if(uploadInProgress){
+      notice(mediaText('请先完成当前图片上传。','Please finish the current image upload first.'));
+      return false;
+    }
+    const version=documentVersion;
+    uploadInProgress=true;
+    notice(mediaText('正在准备并上传正文图片…','Preparing and uploading article image…'));
+    try{
+      if(!window.TRNCoverUpload?.prepareImage||!window.TRNDesk?.request)
+        throw Error(mediaText('图片上传组件尚未加载，请刷新页面。','Image upload is not ready. Refresh the page.'));
+      const file=await window.TRNCoverUpload.prepareImage(blob);
+      const body=new FormData();
+      body.append('file',file,file.name||'article-image');
+      const result=await window.TRNDesk.request('/api/admin/upload-cover',{method:'POST',body});
+      if(!window.TRNCoverUpload.supportedUrl(result.url)||!result.url.startsWith('/media/covers/'))
+        throw Error(mediaText('服务器返回了无效的图片地址。','Invalid image URL returned by the server.'));
+      // An upload started in a previous article must never modify the new one.
+      if(version!==documentVersion||form.hidden||$('#desk-view')?.hidden!==false)return false;
+      const alt=String(blob.name||'').replace(/\.[a-z0-9]+$/i,'').replace(/[\r\n]/g,' ').slice(0,160);
+      callback(result.url,alt);
+      syncEditor();
+      notice(mediaText('正文图片已插入，保存或发布文章即可应用。','Image inserted. Save or publish the article to apply it.'));
+    }catch(error){
+      if(version===documentVersion)notice(mediaText('图片上传失败：','Image upload failed: ')+error.message);
+    }finally{
+      uploadInProgress=false;
+    }
+    return false;
+  }
   function initRich() {
     if (rich || !window.toastui || !window.toastui.Editor) return;
     try {
@@ -266,14 +304,14 @@
         minHeight: '440px',
         initialEditType: 'wysiwyg',
         previewStyle: 'vertical',
-        language: 'zh-CN',
+        language: english ? 'en-US' : 'zh-CN',
         usageStatistics: false,
         hideModeSwitch: true,
         toolbarItems: [
           ['heading','bold','italic','strike'],
           ['quote','hr'],
           ['ul','ol'],
-          ['table','link']
+          ['table','image','link']
         ],
         customHTMLRenderer:{
           htmlInline:{
@@ -282,7 +320,7 @@
             }
           }
         },
-        hooks: {addImageBlobHook: () => { alert('请先上传图片并通过图片网址插入，目前不支持直接粘贴图片文件。'); return false; }}
+        hooks: {addImageBlobHook: (blob,callback) => { void addBodyImage(blob,callback); return false; }}
       });
       rich.on('change',syncEditor);
       textarea.classList.add('studio-source-hidden');
@@ -368,6 +406,7 @@
   function scheduleOutline() { clearTimeout(outlineTimer); outlineTimer = setTimeout(refreshOutline,220); }
   textarea.addEventListener('input', () => {if(!rich) scheduleOutline();});
   function load(markdown=''){
+    documentVersion++;
     closeSettings();
     legacyLayoutSource=String(markdown||'');
     loading=true;

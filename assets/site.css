@@ -46,3 +46,12 @@ body[data-lang=zh] .topline{background:#4c493a}.zh-header .nav-inner{min-height:
   line-height:inherit!important;letter-spacing:inherit!important;
   color:inherit!important
 }
+
+/* Inline article media: applies to both public editions and author previews. */
+.article-body img{max-width:100%;height:auto;vertical-align:middle;object-fit:contain}
+.article-body p:has(>img:only-child){text-align:center;margin:1.6em 0}
+.article-body .trn-table-scroll{display:block;max-width:100%;overflow-x:auto;margin:1.5em 0;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.article-body .trn-table-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.article-body .trn-table-scroll table{border-collapse:collapse;width:max-content;min-width:100%;font-size:.88em;line-height:1.6}
+.article-body .trn-table-scroll th,.article-body .trn-table-scroll td{min-width:5rem;max-width:26rem;padding:.65em .8em;border:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.article-body .trn-table-scroll th{background:var(--sand);font-weight:700}

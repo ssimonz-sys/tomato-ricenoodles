@@ -153,5 +153,11 @@
     attached.set(input,api);
     return api;
   }
-  window.TRNCoverUpload={attach,refresh(input){attached.get(input)?.refresh();}};
+  // Reuse the same validation/compression for inline article images.
+  async function prepareImage(file){
+    if(!file||!file.size||file.size>MAX_SIZE)throw Error('Image must be between 1 byte and 5 MB.');
+    if(!allowed.has(file.type))throw Error('Choose a JPG, PNG, WebP or GIF image.');
+    return compressForD1(file);
+  }
+  window.TRNCoverUpload={attach,prepareImage,supportedUrl,refresh(input){attached.get(input)?.refresh();}};
 })();

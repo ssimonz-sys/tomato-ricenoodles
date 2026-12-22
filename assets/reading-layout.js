@@ -61,7 +61,24 @@
   }
   function render(markdown,marked,DOMPurify){
     if(!marked||!DOMPurify)return null;
-    return DOMPurify.sanitize(marked.parse(prepare(markdown),{gfm:true,breaks:true}),{USE_PROFILES:{html:true}});
+    const html=DOMPurify.sanitize(marked.parse(prepare(markdown),{gfm:true,breaks:true}),{USE_PROFILES:{html:true}});
+    const template=document.createElement('template');
+    template.innerHTML=html;
+    // Keep table markup semantic and contain wide tables within the reading column.
+    template.content.querySelectorAll('table').forEach(table=>{
+      const wrapper=document.createElement('div');
+      wrapper.className='trn-table-scroll';
+      wrapper.tabIndex=0;
+      wrapper.setAttribute('role','region');
+      wrapper.setAttribute('aria-label',document.documentElement.lang.startsWith('zh')?'表格，可横向滚动':'Table, horizontally scrollable');
+      table.before(wrapper);
+      wrapper.append(table);
+    });
+    template.content.querySelectorAll('img').forEach(img=>{
+      img.loading='lazy';
+      img.decoding='async';
+    });
+    return template.innerHTML;
   }
   window.TRNReadingLayout={prepare,render};
 })();
